@@ -1,0 +1,140 @@
+body {
+  background: #f5f6f8;
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+}
+
+/* ---- Coding screen ---- */
+.coding-page .pane {
+  min-height: 0;
+}
+@media (min-width: 992px) {
+  .coding-panes > [class*='col-'] {
+    height: calc(100vh - 170px);
+  }
+  .pane-scroll {
+    overflow-y: auto;
+  }
+}
+
+.code-block {
+  background: #1f2430;
+  color: #e6e6e6;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 0.5rem;
+}
+.code-block.output {
+  background: #2b2f38;
+  color: #c8f0c8;
+}
+
+.answer-text {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  white-space: pre-wrap;
+  margin-bottom: 0.5rem;
+}
+
+.diff-add {
+  background: #c9f2d0;
+  color: #0b4d1b;
+}
+.code-block .diff-add {
+  background: #1f5130;
+  color: #d6ffe0;
+}
+.diff-del {
+  background: #ffd6d6;
+  color: #7a1010;
+  text-decoration: line-through;
+}
+.code-block .diff-del {
+  background: #5c2323;
+  color: #ffd6d6;
+}
+
+.timeline-step {
+  border-left: 3px solid #dee2e6;
+  padding: 0.25rem 0 0.75rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.timeline-step.focused {
+  border-left-color: #f2b84b;
+  background: #fff8e6;
+}
+.decision .feedback {
+  background: #eef3fb;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+
+/* Activity markup */
+.markup-view {
+  font-size: 0.92rem;
+}
+.markup-tag {
+  margin-bottom: 0.35rem;
+}
+.markup-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6c757d;
+  margin-right: 0.25rem;
+}
+.markup-question {
+  font-weight: 600;
+}
+.markup-text {
+  white-space: pre-wrap;
+  margin-bottom: 0.35rem;
+}
+
+/* Code form */
+.code-field {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.code-field.active {
+  border-color: #86b7fe;
+  background: #f1f6ff;
+}
+.code-field legend {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.code-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #e9ecef;
+  font-size: 0.75rem;
+  cursor: help;
+}
+kbd {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.3rem;
+}
+
+.hotkey-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.5rem 0 1rem;
+}
