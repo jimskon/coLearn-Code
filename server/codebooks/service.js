@@ -3,6 +3,8 @@
 // Pure codebook rules (unit-tested without a database).
 
 const CODE_TYPES = ['single', 'multi', 'boolean', 'text'];
+// question: one value for the whole unit. step: one value for each changed answer.
+const CODE_SCOPES = ['question', 'step'];
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,59}$/;
 
 const text = (v) => (v == null ? null : String(v).trim() || null);
@@ -25,6 +27,8 @@ function validateCodes(input) {
     seen.add(key);
     if (!label) errors.push(`${where}: label is required`);
     if (!CODE_TYPES.includes(type)) errors.push(`${where}: type must be one of ${CODE_TYPES.join(', ')}`);
+    const scope = raw?.scope == null || raw.scope === '' ? 'question' : String(raw.scope);
+    if (!CODE_SCOPES.includes(scope)) errors.push(`${where}: scope must be one of ${CODE_SCOPES.join(', ')}`);
 
     let options = null;
     if (type === 'single' || type === 'multi') {
@@ -45,6 +49,7 @@ function validateCodes(input) {
       key,
       label,
       type,
+      scope,
       definition: text(raw?.definition),
       examples: text(raw?.examples),
       nonExamples: text(raw?.nonExamples),
@@ -63,6 +68,7 @@ function codeFromRow(row, parseJson) {
     key: row.code_key,
     label: row.label,
     type: row.type,
+    scope: row.scope || 'question',
     definition: row.definition,
     examples: row.examples,
     nonExamples: row.non_examples,
@@ -72,4 +78,4 @@ function codeFromRow(row, parseJson) {
   };
 }
 
-module.exports = { CODE_TYPES, KEY_PATTERN, validateCodes, codeFromRow };
+module.exports = { CODE_TYPES, CODE_SCOPES, KEY_PATTERN, validateCodes, codeFromRow };

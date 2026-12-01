@@ -50,8 +50,8 @@ async function newDraft(req, res) {
     );
     if (latest) {
       await conn.query(
-        `INSERT INTO codes (version_id, code_key, label, type, definition, examples, non_examples, options, required, sort_order)
-         SELECT ?, code_key, label, type, definition, examples, non_examples, options, required, sort_order FROM codes WHERE version_id = ?`,
+        `INSERT INTO codes (version_id, code_key, label, type, scope, definition, examples, non_examples, options, required, sort_order)
+         SELECT ?, code_key, label, type, scope, definition, examples, non_examples, options, required, sort_order FROM codes WHERE version_id = ?`,
         [result.insertId, latest.id]
       );
     }
@@ -79,9 +79,9 @@ async function saveCodes(req, res) {
     await conn.query('DELETE FROM codes WHERE version_id = ?', [version.id]);
     for (const c of codes) {
       await conn.query(
-        `INSERT INTO codes (version_id, code_key, label, type, definition, examples, non_examples, options, required, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [version.id, c.key, c.label, c.type, c.definition, c.examples, c.nonExamples, c.options ? JSON.stringify(c.options) : null, c.required ? 1 : 0, c.sortOrder]
+        `INSERT INTO codes (version_id, code_key, label, type, scope, definition, examples, non_examples, options, required, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [version.id, c.key, c.label, c.type, c.scope, c.definition, c.examples, c.nonExamples, c.options ? JSON.stringify(c.options) : null, c.required ? 1 : 0, c.sortOrder]
       );
     }
     await conn.query('UPDATE codebook_versions SET notes = ? WHERE id = ?', [notes, version.id]);

@@ -8,14 +8,16 @@ const { assertMember } = require('../middleware/studyAccess');
 const { humanCoderFor } = require('../coders/service');
 const { loadCodes, versionWithStudy } = require('../codebooks/store');
 const { validateValues } = require('./service');
+const { codableSteps } = require('../units/steps');
 
 async function unitStudy(unitId) {
   const [[row]] = await db.query(
-    'SELECT u.id, d.study_id AS studyId FROM units u JOIN datasets d ON d.id = u.dataset_id WHERE u.id = ?',
+    `SELECT u.id, u.focus_step AS focusStep, u.record, d.study_id AS studyId
+       FROM units u JOIN datasets d ON d.id = u.dataset_id WHERE u.id = ?`,
     [unitId]
   );
   if (!row) throw notFound('Unit not found');
-  return row;
+  return { ...row, record: parseJson(row.record, {}) };
 }
 
 // A published version of a codebook in the unit's study.
@@ -48,7 +50,10 @@ async function saveMine(req, res) {
   const flagged = !!req.body?.flagged;
   const memo = String(req.body?.memo || '').trim().slice(0, 10000) || null;
   const codes = await loadCodes(version.id);
-  const { values, errors } = validateValues(codes, req.body?.values, { allowIncomplete: flagged });
+  const { values, errors } = validateValues(codes, req.body?.values, {
+    allowIncomplete: flagged,
+    steps: codableSteps(unit.record, unit.focusStep),
+  });
   if (errors.length) throw badRequest('The coding is not complete', errors);
 
   const coderId = await humanCoderFor(unit.studyId, req.user);

@@ -16,10 +16,10 @@ Private project. All rights reserved.
 | | |
 |---|---|
 | **Studies** | A study has members (leads and coders), codebooks, and datasets. |
-| **Codebooks** | Codes of four types: pick one, pick several, yes/no, free text. Each has a definition, examples, and non-examples. Versions are drafted, then published; a published version never changes, and every coding records the version it used. |
+| **Codebooks** | Codes of four types: pick one, pick several, yes/no, free text. Each applies to the whole question or to each changed answer, and has a definition, examples, and non-examples. Versions are drafted, then published; a published version never changes, and every coding records the version it used. |
 | **Datasets** | Import coLearn-AI's `response_history.jsonl`. Choose the unit of coding: each question history, or each answer the AI sent back. |
-| **Coding screen** | Three panes: the question and its context; the history with word-level changes between versions and the AI feedback; the code form. Keyboard shortcuts for fast coding. Coders see only their own codes. |
-| **Export** | Every coding as CSV, keyed by group pseudonym, question, and step, so codes join back to coLearn-AI's exports. |
+| **Coding screen** | One question per page: the group's members as A, B, C with their roles; the question (answer key folded away); then every interaction in order, each changed answer with its word-level changes, the AI feedback, and its own codes; whole-question codes at the end. Keyboard shortcuts for fast coding. Coders see only their own codes. |
+| **Export** | Every coding as CSV, one row per changed answer when the codebook has per-answer codes, with the step, version, student letter, ID, and role, keyed so codes join back to coLearn-AI's exports. |
 | **Accounts** | Local accounts created by an admin. No external sign-in. |
 
 ### Roadmap

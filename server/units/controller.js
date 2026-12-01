@@ -5,6 +5,7 @@ const { parseJson } = require('../utils/json');
 const { idParam, notFound } = require('../utils/httpError');
 const { assertMember } = require('../middleware/studyAccess');
 const { datasetWithStudy } = require('../datasets/store');
+const { rosterOf, codableSteps } = require('./steps');
 
 const STATUSES = ['all', 'uncoded', 'coded', 'flagged'];
 const MAX_PAGE = 500;
@@ -91,8 +92,9 @@ async function get(req, res) {
     [unit.studyId, req.user.id, versionId, unit.datasetId, unit.sequence]
   );
 
+  const record = parseJson(unit.record, {});
   res.json({
-    unit: { ...unit, record: parseJson(unit.record, {}) },
+    unit: { ...unit, record, roster: rosterOf(record), codableSteps: codableSteps(record, unit.focusStep) },
     context: context || null,
     navigation: { ...nav, nextUncodedId: nextUncoded?.id ?? null },
   });
