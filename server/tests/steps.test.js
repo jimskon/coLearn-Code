@@ -75,3 +75,12 @@ test('import leaves reflection questions out', () => {
   assert.deepEqual(out.units.map((u) => u.questionId), ['1a']);
   assert.match(out.warnings[0], /1 reflection question left out/);
 });
+
+test('import can keep only questions the AI sent back at least once', () => {
+  const q = (qid, decisions) => JSON.stringify({ record: 'question_history', group_id: 'G', qid, question_type: 'code_reading', history: decisions.map((d) => ({ ai_decision: d })) });
+  const text = [q('1a', ['accepted']), q('1b', ['rejected', 'accepted']), q('1c', ['accepted', 'accepted'])].join('\n');
+  assert.deepEqual(parse(text, { unitKind: 'question' }).units.map((u) => u.questionId), ['1a', '1b', '1c']);
+  const out = parse(text, { unitKind: 'question', sentBackOnly: true });
+  assert.deepEqual(out.units.map((u) => u.questionId), ['1b']);
+  assert.match(out.warnings.join('\n'), /2 questions the AI never sent back left out/);
+});

@@ -9,6 +9,7 @@
 // Units:
 //   question        one unit per question history
 //   rejection_step  one unit per step the AI sent back (focus_step = that step)
+// With sentBackOnly, questions the AI never sent back are left out.
 
 const FORMAT = 'colearn_response_history';
 const UNIT_KINDS = ['question', 'rejection_step'];
@@ -17,10 +18,10 @@ const contextKeyOf = (r) => `${r.course_id ?? ''}|${r.activity_id ?? ''}`;
 
 /**
  * @param {string} text  file contents
- * @param {{ unitKind: 'question'|'rejection_step' }} options
+ * @param {{ unitKind: 'question'|'rejection_step', sentBackOnly?: boolean }} options
  * @returns {{ recordCount, contexts, units, warnings }}
  */
-function parse(text, { unitKind = 'question' } = {}) {
+function parse(text, { unitKind = 'question', sentBackOnly = false } = {}) {
   if (!UNIT_KINDS.includes(unitKind)) throw new Error(`Unknown unit kind: ${unitKind}`);
   const warnings = [];
   const contexts = new Map();
@@ -28,6 +29,7 @@ function parse(text, { unitKind = 'question' } = {}) {
   const seen = new Set();
   let recordCount = 0;
   let reflections = 0;
+  let neverSentBack = 0;
 
   const lines = String(text || '').split(/\r?\n/);
   lines.forEach((line, i) => {
@@ -65,6 +67,11 @@ function parse(text, { unitKind = 'question' } = {}) {
       return;
     }
 
+    if (sentBackOnly && !record.history.some((step) => step?.ai_decision === 'rejected')) {
+      neverSentBack += 1;
+      return;
+    }
+
     const base = {
       contextKey: contextKeyOf(record),
       activityTitle: record.activity || null,
@@ -90,6 +97,7 @@ function parse(text, { unitKind = 'question' } = {}) {
   });
 
   if (reflections) warnings.push(`${reflections} reflection question${reflections === 1 ? '' : 's'} left out (surveys, nothing to code)`);
+  if (neverSentBack) warnings.push(`${neverSentBack} question${neverSentBack === 1 ? '' : 's'} the AI never sent back left out`);
   for (const u of units) {
     if (!contexts.has(u.contextKey)) {
       contexts.set(u.contextKey, { key: u.contextKey, title: u.activityTitle, markup: null });

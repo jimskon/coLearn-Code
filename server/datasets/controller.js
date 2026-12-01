@@ -47,7 +47,8 @@ async function importFile(req, res) {
     throw conflict(`This file was already imported as "${duplicate.name}" with the same unit kind`);
   }
 
-  const parsed = importer.parse(req.file.buffer.toString('utf8'), { unitKind });
+  const sentBackOnly = String(req.body?.sentBackOnly) === 'true';
+  const parsed = importer.parse(req.file.buffer.toString('utf8'), { unitKind, sentBackOnly });
   if (!parsed.units.length) throw badRequest('No units to code in this file', parsed.warnings.slice(0, 50));
 
   const datasetId = await db.withTransaction(async (conn) => {
@@ -74,7 +75,7 @@ async function importFile(req, res) {
     return id;
   });
 
-  await audit(req, 'dataset_imported', 'dataset', datasetId, { name, format, unitKind, units: parsed.units.length, sha256 });
+  await audit(req, 'dataset_imported', 'dataset', datasetId, { name, format, unitKind, sentBackOnly, units: parsed.units.length, sha256 });
   res.status(201).json({ dataset: await datasetWithStudy(datasetId), warnings: parsed.warnings });
 }
 
