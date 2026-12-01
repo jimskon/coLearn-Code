@@ -24,7 +24,7 @@ async function codingsCsv(req, res) {
     `SELECT u.id AS unitId, u.source_key AS sourceKey, u.group_ref AS groupRef, u.question_id AS questionId,
             u.focus_step AS focusStep, u.activity_title AS activityTitle, u.record,
             cd.label AS coderLabel, cd.kind AS coderKind,
-            cg.code_values AS codeValues, cg.memo, cg.flagged, cg.updated_at AS updatedAt
+            cg.code_values AS codeValues, cg.ai_suggestion AS aiSuggestion, cg.memo, cg.flagged, cg.updated_at AS updatedAt
        FROM codings cg
        JOIN units u ON u.id = cg.unit_id
        JOIN coders cd ON cd.id = cg.coder_id
@@ -38,6 +38,7 @@ async function codingsCsv(req, res) {
     coder: { label: r.coderLabel, kind: r.coderKind },
     versionNumber: version.versionNumber,
     values: parseJson(r.codeValues, {}),
+    aiSuggestion: parseJson(r.aiSuggestion, null),
     memo: r.memo,
     flagged: !!r.flagged,
     updatedAt: r.updatedAt,

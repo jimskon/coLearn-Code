@@ -56,8 +56,26 @@ function CodeInput({ code, value, onChange, active, idPrefix }) {
   return <Form.Control as="textarea" rows={2} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
 }
 
-/** Form generated from codebook codes. `idPrefix` keeps several forms on one page apart. */
-export default function CodeForm({ codes, values, onChange, activeKey, onActivate, idPrefix = '', inline = false }) {
+const sameValue = (a, b) => JSON.stringify(Array.isArray(a) ? [...a].sort() : a) === JSON.stringify(Array.isArray(b) ? [...b].sort() : b);
+
+function labelOf(code, value) {
+  if (code.type === 'boolean') return value ? 'Yes' : 'No';
+  const label = (v) => (code.options || []).find((o) => o.value === v)?.label || v;
+  return Array.isArray(value) ? value.map(label).join(', ') || 'none' : label(value);
+}
+
+/** Whether the coder kept the AI's suggestion for this code, or what the AI said instead. */
+function SuggestedMark({ code, value, suggested }) {
+  if (suggested === undefined) return null;
+  if (sameValue(value, suggested)) return <span className="ai-mark" title="The AI suggested this">AI</span>;
+  return <span className="ai-mark ai-mark-changed" title="You changed the AI's suggestion">AI said: {labelOf(code, suggested)}</span>;
+}
+
+/**
+ * Form generated from codebook codes. `idPrefix` keeps several forms on one page apart.
+ * `suggested` holds the AI's values, if the coder asked for a suggestion.
+ */
+export default function CodeForm({ codes, values, onChange, activeKey, onActivate, idPrefix = '', inline = false, suggested = null }) {
   return (
     <div className={inline ? 'code-form-inline' : ''}>
       {codes.map((code) => {
@@ -73,6 +91,7 @@ export default function CodeForm({ codes, values, onChange, activeKey, onActivat
               <span>{code.label}</span>
               {code.required ? <span className="text-danger" title="Required">*</span> : null}
               <Help code={code} />
+              {suggested ? <SuggestedMark code={code} value={values[code.key]} suggested={suggested[code.key]} /> : null}
             </legend>
             <CodeInput
               code={code}

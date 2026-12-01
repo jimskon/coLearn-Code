@@ -3,7 +3,7 @@ import { Alert, Badge, Button, ButtonGroup, Card, Collapse, Container, Form, Spi
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getUnit } from '../api/units';
 import { getVersion } from '../api/codebooks';
-import { getMyCoding, saveMyCoding } from '../api/codings';
+import { getAiStatus, getMyCoding, saveMyCoding, suggestCoding } from '../api/codings';
 import MarkupView from '../components/MarkupView';
 import AnswerView from '../components/AnswerView';
 import DiffView from '../components/DiffView';
@@ -121,6 +121,12 @@ export default function CodingPage() {
   const [showDiff, setShowDiff] = React.useState(true);
   const [error, setError] = React.useState(null);
   const [saving, setSaving] = React.useState(false);
+  const [ai, setAi] = React.useState({ enabled: false }); // can this server ask the AI?
+  const [suggestion, setSuggestion] = React.useState(null); // { values, reasons, model, at }
+  const [newSuggestion, setNewSuggestion] = React.useState(false); // fetched since the last save
+  const [asking, setAsking] = React.useState(false);
+
+  React.useEffect(() => { getAiStatus().then(setAi).catch(() => setAi({ enabled: false })); }, []);
 
   React.useEffect(() => {
     if (!versionId) return;
@@ -140,6 +146,8 @@ export default function CodingPage() {
         setMemo(c?.memo || '');
         setFlagged(!!c?.flagged);
         setSavedAt(c?.updatedAt || null);
+        setSuggestion(c?.aiSuggestion || null);
+        setNewSuggestion(false);
         setDirty(false);
         setActive(null);
         window.scrollTo(0, 0);
@@ -185,7 +193,8 @@ export default function CodingPage() {
     setSaving(true);
     setError(null);
     try {
-      await saveMyCoding(unitId, { versionId, values, memo, flagged });
+      await saveMyCoding(unitId, { versionId, values, memo, flagged, ...(newSuggestion ? { aiSuggestion: suggestion } : {}) });
+      setNewSuggestion(false);
       setDirty(false);
       setSavedAt(new Date().toISOString());
       if (advance) {
@@ -198,7 +207,26 @@ export default function CodingPage() {
     } finally {
       setSaving(false);
     }
-  }, [unitId, versionId, values, memo, flagged, data, navigate]);
+  }, [unitId, versionId, values, memo, flagged, data, navigate, newSuggestion, suggestion]);
+
+  // Fills the form with the AI's codes; the coder reviews, changes any, and saves.
+  const askAi = async () => {
+    const hasCodes = Object.keys(values).some((k) => k !== STEPS_KEY) || Object.keys(values[STEPS_KEY] || {}).length > 0;
+    if (hasCodes && !window.confirm("Replace the codes on this question with the AI's suggestion? You can change any of them before saving.")) return;
+    setAsking(true);
+    setError(null);
+    try {
+      const { suggestion: s } = await suggestCoding(unitId, versionId);
+      setSuggestion(s);
+      setNewSuggestion(true);
+      update(s.values);
+      setActive(null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setAsking(false);
+    }
+  };
 
   // Keyboard shortcuts (re-registered each render so they see current values).
   React.useEffect(() => {
@@ -275,6 +303,19 @@ export default function CodingPage() {
       <Roster roster={roster} />
       <QuestionCard unit={unit} context={context} />
 
+      {ai.enabled ? (
+        <div className="ai-bar">
+          <Button variant="outline-primary" size="sm" onClick={askAi} disabled={asking || saving}>
+            {asking ? <><Spinner animation="border" size="sm" className="me-1" />Asking the AI…</> : suggestion ? 'Ask the AI again' : 'Suggest codes with AI'}
+          </Button>
+          <span className="small text-muted">
+            {asking ? 'This can take up to a minute.'
+              : suggestion ? (newSuggestion ? 'The AI filled in the codes below. Check each one, change any you disagree with, then save.' : 'You started from an AI suggestion. Codes marked AI are the ones you kept.')
+                : 'The AI reads the question and interactions and fills in the codes for you to check.'}
+          </span>
+        </div>
+      ) : null}
+
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h2 className="h6 mb-0">Interactions</h2>
         <span className="small text-muted">
@@ -334,7 +375,9 @@ export default function CodingPage() {
                     onChange={(next) => setStepValues(n, next)}
                     activeKey={effectiveActive?.step === n ? effectiveActive.key : null}
                     onActivate={(key) => setActive({ step: n, key })}
+                    suggested={suggestion ? suggestion.values?.[STEPS_KEY]?.[n] || {} : null}
                   />
+                  {suggestion?.reasons?.steps?.[n] ? <div className="ai-reason"><strong>AI:</strong> {suggestion.reasons.steps[n]}</div> : null}
                 </div>
               ) : null}
             </Card.Body>
@@ -355,8 +398,10 @@ export default function CodingPage() {
               onChange={setQuestionValues}
               activeKey={effectiveActive && !effectiveActive.step ? effectiveActive.key : null}
               onActivate={(key) => setActive({ step: null, key })}
+              suggested={suggestion ? suggestion.values || {} : null}
             />
           ) : null}
+          {questionCodes.length && suggestion?.reasons?.question ? <div className="ai-reason"><strong>AI:</strong> {suggestion.reasons.question}</div> : null}
           <Form.Group className="mt-2">
             <Form.Label className="small fw-semibold">Notes</Form.Label>
             <Form.Control as="textarea" rows={2} value={memo} onChange={(e) => { setMemo(e.target.value); setDirty(true); }} />

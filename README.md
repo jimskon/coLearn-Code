@@ -19,7 +19,8 @@ Private project. All rights reserved.
 | **Codebooks** | Codes of four types: pick one, pick several, yes/no, free text. Each applies to the whole question or to each changed answer, and has a definition, examples, and non-examples. Versions are drafted, then published; a published version never changes, and every coding records the version it used. |
 | **Datasets** | Import coLearn-AI's `response_history.jsonl`. Choose the unit of coding: each question history, or each answer the AI sent back. |
 | **Coding screen** | One question per page: the group's members as A, B, C with their roles; the question (answer key folded away); then every interaction in order, each changed answer with its word-level changes, the AI feedback, and its own codes; whole-question codes at the end. Keyboard shortcuts for fast coding. Coders see only their own codes. |
-| **Export** | Every coding as CSV, one row per changed answer when the codebook has per-answer codes, with the step, version, student letter, ID, and role, keyed so codes join back to coLearn-AI's exports. |
+| **AI suggestions** | With an Anthropic API key set, **Suggest codes with AI** fills in every code on the question from the codebook, with a one-line reason under each answer. The coder checks each code, changes any they disagree with, and saves. Codes they kept are marked **AI**; changed ones show what the AI said. |
+| **Export** | Every coding as CSV, one row per changed answer when the codebook has per-answer codes, with the step, version, student letter, ID, and role, keyed so codes join back to coLearn-AI's exports. When the coder started from an AI suggestion, `ai_code_<key>` columns hold the AI's codes beside the coder's and `ai_suggested` is 1. |
 | **Accounts** | Local accounts created by an admin. No external sign-in. |
 
 ### Roadmap
@@ -104,7 +105,7 @@ See [`server/.env.example`](server/.env.example). The main ones:
 | `SESSION_SECRET` | | long random string |
 | `COOKIE_SECURE`, `TRUST_PROXY` | `0` | set to `1` behind nginx with HTTPS |
 | `MAX_UPLOAD_MB` | `50` | largest dataset file |
-| `ANTHROPIC_API_KEY`, `AI_MODEL` | | AI coder (roadmap step 3) |
+| `ANTHROPIC_API_KEY`, `AI_MODEL`, `AI_EFFORT` | empty, `claude-opus-5-5`, `medium` | AI suggestions on the coding screen; empty key turns the button off |
 
 ### Database changes
 
@@ -150,6 +151,11 @@ Back up the database with `bash scripts/backup-db.sh` (writes `backups/*.sql.gz`
 - Keep this tool and its database separate from the live teaching system.
   Coders need no access to coLearn-AI.
 - Every import, codebook change, coding, and export is recorded in `audit_log`.
+- **Suggest codes with AI** sends that one question's record (the question,
+  pseudonymous IDs shown as letters, the students' answers, and coLearn's
+  feedback) and the codebook to the Anthropic API. Check that your IRB
+  protocol covers this before turning it on. Each request is logged as
+  `ai_suggestion` in `audit_log`.
 
 ## Importing coLearn-AI data
 
