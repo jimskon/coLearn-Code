@@ -8,7 +8,12 @@ const TYPES = [
   { value: 'text', label: 'Free text' },
 ];
 
-export const blankCode = () => ({ key: '', label: '', type: 'single', required: true, definition: '', examples: '', nonExamples: '', options: [{ value: '', label: '' }, { value: '', label: '' }] });
+export const SCOPES = [
+  { value: 'step', label: 'Each changed answer' },
+  { value: 'question', label: 'The whole question' },
+];
+
+export const blankCode = () => ({ key: '', label: '', type: 'single', scope: 'step', required: true, definition: '', examples: '', nonExamples: '', options: [{ value: '', label: '' }, { value: '', label: '' }] });
 
 /** Editor for one code in a draft codebook version. */
 export default function CodeEditor({ code, index, count, onChange, onRemove, onMove }) {
@@ -28,12 +33,18 @@ export default function CodeEditor({ code, index, count, onChange, onRemove, onM
       </Card.Header>
       <Card.Body>
         <Row className="g-2">
-          <Col md={5}><Form.Label className="small mb-0">Label</Form.Label><Form.Control size="sm" value={code.label} onChange={(e) => set('label', e.target.value)} placeholder="Revision type" /></Col>
+          <Col md={3}><Form.Label className="small mb-0">Label</Form.Label><Form.Control size="sm" value={code.label} onChange={(e) => set('label', e.target.value)} placeholder="Revision type" /></Col>
           <Col md={3}><Form.Label className="small mb-0">Key (for exports)</Form.Label><Form.Control size="sm" value={code.key} onChange={(e) => set('key', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))} placeholder="revision_type" /></Col>
           <Col md={2}>
             <Form.Label className="small mb-0">Type</Form.Label>
             <Form.Select size="sm" value={code.type} onChange={(e) => onChange({ ...code, type: e.target.value, options: ['single', 'multi'].includes(e.target.value) ? (code.options?.length ? code.options : blankCode().options) : null })}>
               {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </Form.Select>
+          </Col>
+          <Col md={2}>
+            <Form.Label className="small mb-0">Applies to</Form.Label>
+            <Form.Select size="sm" value={code.scope || 'question'} onChange={(e) => set('scope', e.target.value)}>
+              {SCOPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </Form.Select>
           </Col>
           <Col md={2} className="d-flex align-items-end"><Form.Check id={`req-${index}`} label="Required" checked={!!code.required} onChange={(e) => set('required', e.target.checked)} /></Col>

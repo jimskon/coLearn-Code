@@ -7,16 +7,73 @@ body {
 }
 
 /* ---- Coding screen ---- */
-.coding-page .pane {
-  min-height: 0;
+.coding-page {
+  max-width: 1000px;
+  padding-bottom: 1rem;
 }
-@media (min-width: 992px) {
-  .coding-panes > [class*='col-'] {
-    height: calc(100vh - 170px);
-  }
-  .pane-scroll {
-    overflow-y: auto;
-  }
+.student-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: #0d6efd;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.roster-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.context-box {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+.resubmit {
+  border-left: 3px solid #dee2e6;
+  margin: 0 0 1rem 0.75rem;
+  padding: 0.1rem 0 0.1rem 0.75rem;
+}
+.step-codes {
+  border-top: 1px dashed #ced4da;
+  padding-top: 0.5rem;
+}
+.code-form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.code-form-inline .code-field {
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(245, 246, 248, 0.95);
+  border-top: 1px solid #dee2e6;
+  padding: 0.6rem 0;
+}
+.markup-table {
+  width: auto;
+  background: #fff;
+  font-size: 0.88rem;
+}
+.markup-choices {
+  margin-bottom: 0.5rem;
+}
+.markup-key {
+  background: #fff8e6;
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
 }
 
 .code-block {
@@ -61,15 +118,6 @@ body {
   color: #ffd6d6;
 }
 
-.timeline-step {
-  border-left: 3px solid #dee2e6;
-  padding: 0.25rem 0 0.75rem 0.75rem;
-  margin-bottom: 0.5rem;
-}
-.timeline-step.focused {
-  border-left-color: #f2b84b;
-  background: #fff8e6;
-}
 .decision .feedback {
   background: #eef3fb;
   border-radius: 6px;
@@ -94,6 +142,7 @@ body {
 }
 .markup-question {
   font-weight: 600;
+  margin-bottom: 0.5rem;
 }
 .markup-text {
   white-space: pre-wrap;
@@ -102,6 +151,7 @@ body {
 
 /* Code form */
 .code-field {
+  scroll-margin: 80px 0 90px;
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 0.4rem 0.5rem;

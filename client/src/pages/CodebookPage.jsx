@@ -17,6 +17,7 @@ function ReadOnlyCodes({ codes }) {
           <strong>{c.label}</strong>
           <code className="small">{c.key}</code>
           <Badge bg="light" text="dark">{TYPE_LABELS[c.type]}</Badge>
+          <Badge bg={c.scope === 'step' ? 'info' : 'secondary'}>{c.scope === 'step' ? 'each changed answer' : 'whole question'}</Badge>
           {c.required ? <Badge bg="warning" text="dark">required</Badge> : null}
         </div>
         {c.definition ? <p className="mb-1 mt-2">{c.definition}</p> : null}

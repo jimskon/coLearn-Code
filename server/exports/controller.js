@@ -9,6 +9,7 @@ const { assertLead } = require('../middleware/studyAccess');
 const { datasetWithStudy } = require('../datasets/store');
 const { loadCodes, versionWithStudy } = require('../codebooks/store');
 const { codingRows, codingColumns } = require('./service');
+const { stepDetails } = require('../units/steps');
 
 // Every coder's codings of a dataset with one codebook version (leads only:
 // the export shows each coder's codes).
@@ -21,7 +22,7 @@ async function codingsCsv(req, res) {
 
   const [rows] = await db.query(
     `SELECT u.id AS unitId, u.source_key AS sourceKey, u.group_ref AS groupRef, u.question_id AS questionId,
-            u.focus_step AS focusStep, u.activity_title AS activityTitle,
+            u.focus_step AS focusStep, u.activity_title AS activityTitle, u.record,
             cd.label AS coderLabel, cd.kind AS coderKind,
             cg.code_values AS codeValues, cg.memo, cg.flagged, cg.updated_at AS updatedAt
        FROM codings cg
@@ -32,7 +33,8 @@ async function codingsCsv(req, res) {
     [dataset.id, version.id]
   );
   const codings = rows.map((r) => ({
-    unit: { id: r.unitId, sourceKey: r.sourceKey, groupRef: r.groupRef, questionId: r.questionId, focusStep: r.focusStep, activityTitle: r.activityTitle },
+    unit: { id: r.unitId, sourceKey: r.sourceKey, groupRef: r.groupRef, questionId: r.questionId, focusStep: r.focusStep, activityTitle: r.activityTitle,
+      steps: stepDetails(parseJson(r.record, {}), r.focusStep) },
     coder: { label: r.coderLabel, kind: r.coderKind },
     versionNumber: version.versionNumber,
     values: parseJson(r.codeValues, {}),

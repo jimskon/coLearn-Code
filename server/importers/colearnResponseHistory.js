@@ -4,7 +4,7 @@
 // Statistics -> Exports). One JSON object per line:
 //   { record: 'activity', course_id, activity_id, activity, activity_markup, ... }
 //   { record: 'question_history', group_id, qid, question_markup,
-//     question_group_context, outcome, history: [ { answer_text, ai_decision, ai_feedback, ... } ], ... }
+//     question_group_context, group_members: [ { student_id, role } ], outcome, history: [ { answer_text, ai_decision, ai_feedback, ... } ], ... }
 //
 // Units:
 //   question        one unit per question history
@@ -27,6 +27,7 @@ function parse(text, { unitKind = 'question' } = {}) {
   const units = [];
   const seen = new Set();
   let recordCount = 0;
+  let reflections = 0;
 
   const lines = String(text || '').split(/\r?\n/);
   lines.forEach((line, i) => {
@@ -58,6 +59,12 @@ function parse(text, { unitKind = 'question' } = {}) {
       return;
     }
 
+    // Reflection questions are surveys, with nothing to code.
+    if (record.question_type === 'reflection') {
+      reflections += 1;
+      return;
+    }
+
     const base = {
       contextKey: contextKeyOf(record),
       activityTitle: record.activity || null,
@@ -82,6 +89,7 @@ function parse(text, { unitKind = 'question' } = {}) {
     }
   });
 
+  if (reflections) warnings.push(`${reflections} reflection question${reflections === 1 ? '' : 's'} left out (surveys, nothing to code)`);
   for (const u of units) {
     if (!contexts.has(u.contextKey)) {
       contexts.set(u.contextKey, { key: u.contextKey, title: u.activityTitle, markup: null });
