@@ -188,3 +188,34 @@ kbd {
   gap: 1.25rem;
   padding: 0.5rem 0 1rem;
 }
+
+/* AI suggestions on the coding screen */
+.ai-mark {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  background: #e7f1ff;
+  color: #0a58ca;
+  margin-left: 0.25rem;
+}
+.ai-mark-changed {
+  background: #fff3cd;
+  color: #664d03;
+  font-weight: 400;
+}
+.ai-reason {
+  font-size: 0.85rem;
+  color: #41464b;
+  background: #f4f8ff;
+  border-left: 3px solid #6ea8fe;
+  padding: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+}
+.ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}

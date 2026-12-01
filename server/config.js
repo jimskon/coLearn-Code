@@ -35,6 +35,8 @@ const config = {
   ai: {
     apiKey: process.env.ANTHROPIC_API_KEY || '',
     model: process.env.AI_MODEL || 'claude-opus-5-5',
+    // low | medium | high | xhigh | max: how hard the model thinks per question.
+    effort: process.env.AI_EFFORT || 'medium',
   },
 };
 

@@ -18,7 +18,7 @@ const hasStepCodes = (codes) => codes.some((c) => c.scope === 'step');
  * One row per coding, or, when the codebook has codes for each answer, one row
  * per codable step of each coding (whole-question codes repeat on every row).
  * @param {Array} codings  [{ unit: { ..., steps: [{ step, version, letter, studentId, role, aiDecision }] },
- *                           coder, versionNumber, values, memo, flagged, updatedAt }]
+ *                           coder, versionNumber, values, aiSuggestion, memo, flagged, updatedAt }]
  * @param {Array} codes  codebook version codes, in order
  */
 function codingRows(codings, codes) {
@@ -36,7 +36,9 @@ function codingRows(codings, codes) {
       coder_kind: c.coder.kind,
       codebook_version: c.versionNumber,
     };
+    const ai = c.aiSuggestion?.values || null;
     const tail = {
+      ai_suggested: ai ? 1 : 0,
       flagged: c.flagged ? 1 : 0,
       memo: c.memo ?? '',
       coded_at: c.updatedAt ? new Date(c.updatedAt).toISOString() : '',
@@ -44,9 +46,17 @@ function codingRows(codings, codes) {
     const questionCells = (row) => {
       for (const code of codes) if (code.scope !== 'step') row[`code_${code.key}`] = cellValue(code, c.values?.[code.key]);
     };
+    // The AI's suggestion in matching columns, empty when the coder did not ask for one.
+    const aiCells = (row, step) => {
+      for (const code of codes) {
+        const source = code.scope === 'step' ? (step ? ai?.[STEPS_KEY]?.[String(step)] : null) : ai;
+        row[`ai_code_${code.key}`] = ai ? cellValue(code, source?.[code.key]) : '';
+      }
+    };
     if (!perStep) {
       const row = { ...base };
       questionCells(row);
+      aiCells(row, null);
       rows.push({ ...row, ...tail });
       continue;
     }
@@ -65,6 +75,7 @@ function codingRows(codings, codes) {
       for (const code of codes) {
         row[`code_${code.key}`] = code.scope === 'step' ? cellValue(code, stepValues[code.key]) : cellValue(code, c.values?.[code.key]);
       }
+      aiCells(row, s?.step);
       rows.push({ ...row, ...tail });
     }
   }
@@ -76,7 +87,7 @@ function codingColumns(codes) {
   return [
     'unit_id', 'source_key', 'group_id', 'qid', 'focus_step', 'activity', 'coder', 'coder_kind', 'codebook_version',
     ...(hasStepCodes(codes) ? ['step', 'answer_version', 'student', 'student_id', 'student_role', 'ai_decision'] : []),
-    ...codes.map((c) => `code_${c.key}`), 'flagged', 'memo', 'coded_at',
+    ...codes.map((c) => `code_${c.key}`), ...codes.map((c) => `ai_code_${c.key}`), 'ai_suggested', 'flagged', 'memo', 'coded_at',
   ];
 }
 
