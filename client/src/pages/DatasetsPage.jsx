@@ -17,7 +17,7 @@ export default function DatasetsPage() {
   const [study, setStudy] = React.useState(null);
   const [datasets, setDatasets] = React.useState([]);
   const [formats, setFormats] = React.useState([]);
-  const [form, setForm] = React.useState({ file: null, name: '', unitKind: 'question', format: 'colearn_response_history' });
+  const [form, setForm] = React.useState({ file: null, name: '', unitKind: 'question', format: 'colearn_response_history', sentBackOnly: true });
   const [result, setResult] = React.useState(null);
   const [error, setError] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
@@ -115,6 +115,11 @@ export default function DatasetsPage() {
                         onChange={() => setForm((f) => ({ ...f, unitKind: k }))}
                         label={<>{k === 'question' ? 'Each question' : 'Each sent-back answer'} <span className="small text-muted d-block">{UNIT_KIND_HELP[k]}</span></>} />
                     ))}
+                  </Form.Group>
+                  <Form.Group className="mb-3">
+                    <Form.Check id="sent-back-only" checked={form.sentBackOnly}
+                      onChange={(e) => setForm((f) => ({ ...f, sentBackOnly: e.target.checked }))}
+                      label={<>Only questions the AI sent back at least once <span className="small text-muted d-block">Leaves out questions accepted on every submit, which have no feedback or revision to code. Count those from coLearn-AI's exports instead.</span></>} />
                   </Form.Group>
                   <Button type="submit" disabled={busy || !form.file}>{busy ? 'Importing…' : 'Import'}</Button>
                 </Form>
